@@ -1,0 +1,53 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Heartbeat",
+  "mainBinaryName": "Heartbeat",
+  "version": "2.0.0",
+  "identifier": "com.devops.heartbeat",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "HEARTBEAT",
+        "width": 1480,
+        "height": 920,
+        "minWidth": 1180,
+        "minHeight": 760,
+        "resizable": true,
+        "decorations": false,
+        "transparent": false,
+        "center": true,
+        "backgroundColor": "#04050a",
+        "theme": "Dark"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "msi"
+    ],
+    "publisher": "DEVOPS",
+    "resources": ["THIRD-PARTY-NOTICES.txt"],
+    "category": "Utility",
+    "shortDescription": "Heartbeat — a pulse that keeps your workstation alive",
+    "longDescription": "Heartbeat: a native Win32 pulse engine that simulates life on an idle workstation — synthetic F15 beats, a restored 1px cursor twitch and a wake lock — rendered through a three.js cardiac HUD.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico",
+      "icons/icon.png"
+    ]
+  }
+}

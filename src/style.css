@@ -1,0 +1,44 @@
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@font-face {
+  font-family: Manrope;
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2") format("woff2");
+}
+:root{--bg:#080e12;--panel:#0d151b;--line:#233038;--text:#dbe8e9;--dim:#6f858d;--mint:#93dfc8;--rose:#e38f9f;--mono:'IBM Plex Mono',Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--text);font-family:Manrope,Segoe UI,sans-serif;font-size:13px;overflow:hidden}button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.35;cursor:default}button:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:4px}[hidden]{display:none!important}
+#app{height:100vh;padding:0 28px 20px;display:grid;grid-template-rows:86px minmax(0,1fr) 150px;gap:20px;min-width:1000px}#titlebar{display:flex;align-items:center;border-bottom:1px solid var(--line);gap:24px}.tb-left{display:flex;align-items:center;gap:12px;flex:1}.tb-logo{font-size:28px;color:var(--rose)}h1{font-size:18px;font-weight:700;letter-spacing:5px}.tb-ver{font:10px var(--mono);color:var(--dim)}.tb-chips,.tb-win{display:flex;align-items:center;gap:8px}.chip{font:9px var(--mono);letter-spacing:.3px;color:var(--dim);padding:8px 9px;border:1px solid var(--line);background:none;border-radius:4px}.chip.ok,.chip.on{color:var(--mint)}.chip.warn{color:#c2a87d}.chip-btn{color:var(--text)}.winbtn{background:none;border:0;color:var(--dim);width:25px;height:28px}.winbtn:hover{color:var(--text)}
+main{display:grid;grid-template-columns:260px minmax(300px,1fr) 265px;gap:24px;min-height:0}.panel{background:rgba(13,21,27,.9);border:1px solid var(--line);border-radius:8px}.panel-title{font:10px var(--mono);letter-spacing:2px;color:var(--dim);padding-bottom:24px}#panel-params,#panel-tele{padding:24px;position:relative;z-index:2;overflow:auto}#panel-params{display:flex;flex-direction:column}.param{margin:15px 0 26px}.param-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.param-head label{font-size:10px;letter-spacing:1px;color:var(--dim)}output{font:16px var(--mono);color:var(--text)}input[type=range]{width:100%;height:3px;accent-color:var(--mint);cursor:pointer}.presets{display:flex;gap:5px;margin-top:18px}.preset{flex:1;border:1px solid var(--line);background:none;color:var(--dim);padding:6px 0;font:9px var(--mono);border-radius:3px}.preset:hover{border-color:var(--mint);color:var(--mint)}.param-hint{font-size:10px;line-height:1.8;color:var(--dim);margin-top:12px}.engage-block{margin-top:auto;padding-top:20px;display:grid;gap:10px}.btn{padding:13px;border-radius:5px;font-size:11px;letter-spacing:1px;font-weight:700}.btn-engage{background:var(--mint);border:1px solid var(--mint);color:#10231f}.btn-abort{background:none;border:1px solid var(--line);color:var(--rose)}.hotkey-hint{text-align:center;font:9px var(--mono);color:var(--dim);margin-top:8px}kbd{font:inherit;color:#a0b4b8}
+#scene-container{position:fixed;pointer-events:none;z-index:1}#bg{display:block;width:100%;height:100%}#center-hud{position:relative;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;padding-bottom:24px;min-height:0;pointer-events:none}#center-hud:before{content:'02 / CARDIAC CORE';position:absolute;top:12px;left:0;font:10px var(--mono);letter-spacing:2px;color:var(--dim)}#center-hud:after{content:'60 BPM  /  1 Hz SYNC';position:absolute;top:36px;left:0;font:9px var(--mono);color:var(--rose);letter-spacing:1px}#hud-state{z-index:2;font-size:20px;font-weight:500;letter-spacing:7px}#hud-sub{z-index:2;font:9px var(--mono);color:var(--dim);margin-top:10px;text-align:center}#crt,#flash,#reticle{display:none}
+.gauge-wrap{position:relative;width:150px;height:150px;margin:0 auto 22px}#gauge{width:100%;height:100%;transform:rotate(-90deg)}.g-track{fill:none;stroke:#203037;stroke-width:3}.g-arc{fill:none;stroke:var(--mint);stroke-width:3;transition:stroke-dashoffset .5s}.gauge-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column}#g-value{font:36px var(--mono);font-weight:400}#g-value.hot{color:var(--rose)}#g-label{font:9px var(--mono);letter-spacing:2px;color:var(--dim);margin-top:4px}#g-threshold{font:9px var(--mono);color:var(--dim);margin-top:8px}.tele-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tele-cell{margin-bottom:24px}.tele-label{font:9px var(--mono);letter-spacing:1px;color:var(--dim);margin-bottom:10px}.tele-big{font:19px var(--mono)}.tele-mag{color:var(--rose)}.nextbar{height:3px;background:#233039;border-radius:2px}#nextbar-fill{height:100%;background:var(--mint);transition:width .4s}.nextbar .full{background:var(--rose)}#spark{width:100%;height:65px;opacity:.6}.cognition{padding-top:18px;border-top:1px solid var(--line)}#cognition-text{color:#9bb0b6;font-size:11px;line-height:1.8}
+#terminal{padding:16px 20px;overflow:hidden;z-index:2}#terminal .panel-title{padding-bottom:10px;font-size:9px;display:flex;justify-content:space-between}#term-count{color:#425b64;letter-spacing:0}#log{height:94px;overflow:auto;font:10px/1.8 var(--mono)}.line{display:flex;gap:16px}.ts{color:#49606b;flex:none}.msg{color:#8da3ac}.k-pulse .msg{color:var(--rose)}.k-user .msg{color:#9bcdbf}.k-err .msg{color:#dea486}.k-bye .msg{color:#b4bdd0}::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#2d434e;border-radius:4px}
+@media(max-height:820px){#app{grid-template-rows:68px minmax(0,1fr) 110px;gap:12px;padding-bottom:12px}.param{margin:8px 0 20px}#panel-params,#panel-tele{padding:18px}.gauge-wrap{width:120px;height:120px;margin-bottom:12px}.tele-cell{margin-bottom:16px}#log{height:56px}.panel-title{padding-bottom:14px}}
+#titlebar { user-select: none; -webkit-user-select: none; cursor: default; }
+
+/* ── HEARTBEAT title: every letter rides the organ's lub-dub (driven per frame
+   from main.js via --b); a travelling lag makes the beat roll through the word. */
+.tb-ecg{width:120px;height:32px;display:block;flex:none}
+.hb-title{--live:0;display:flex;font-size:19px;font-weight:800;letter-spacing:5px;line-height:1;
+  filter:drop-shadow(0 0 calc(var(--live) * 7px) rgba(227,143,159,calc(var(--live) * .35)))}
+.hb-l{--b:0;display:inline-block;transform-origin:50% 72%;will-change:transform;
+  transform:translateY(calc(var(--b) * -1.8px)) scale(calc(1 + var(--b) * .17), calc(1 + var(--b) * .09));
+  color:color-mix(in srgb, var(--text), #ff9fb0 calc(min(var(--b), 1) * 100%));
+  text-shadow:
+    calc(var(--b) * -2px) 0 rgba(147,223,200,calc(var(--b) * .7)),
+    calc(var(--b) * 2px) 0 rgba(255,60,110,calc(var(--b) * .8)),
+    0 0 calc(var(--b) * 18px) rgba(255,90,130,calc(var(--b) * .9))}
+#hud-state{--b:0;transform:scale(calc(1 + var(--b) * .05));
+  text-shadow:0 0 calc(var(--b) * 22px) rgba(227,143,159,calc(var(--b) * .8))}
+
+/* A delivered pulse jolts the whole deck, like a tap on the glass. */
+@keyframes thump{0%{transform:none}10%{transform:translate(0,2.5px) scale(1.004)}
+  26%{transform:translate(-1.5px,-1px)}42%{transform:translate(1px,1px) scale(1.002)}
+  60%{transform:translate(0,-.5px)}100%{transform:none}}
+#app.thump{animation:thump .45s cubic-bezier(.2,.7,.3,1)}
+
+#flash{display:block;position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;
+  background:radial-gradient(ellipse at 50% 45%,rgba(227,143,159,0) 35%,rgba(230,70,105,.24) 100%)}
+#flash.on{animation:flash .7s ease-out}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#app.thump{animation:none}.hb-l{transform:none}}

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HEARTBEAT</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/favicon-32x32.png" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- WebGL world -->
+    <div id="scene-container"><canvas id="bg"></canvas></div>
+
+    <!-- CRT overlay: scanlines + vignette + flicker -->
+    <div id="crt" aria-hidden="true"></div>
+    <!-- Pulse flash overlay -->
+    <div id="flash" aria-hidden="true"></div>
+
+    <div id="app">
+      <!-- ═══════════════ TITLE BAR ═══════════════ -->
+      <header id="titlebar">
+        <div class="tb-left">
+          <canvas id="ecg" class="tb-ecg" aria-hidden="true"></canvas>
+          <h1 id="hb-title" class="hb-title" aria-label="HEARTBEAT"><span class="hb-l" style="--i:0">H</span><span class="hb-l" style="--i:1">E</span><span class="hb-l" style="--i:2">A</span><span class="hb-l" style="--i:3">R</span><span class="hb-l" style="--i:4">T</span><span class="hb-l" style="--i:5">B</span><span class="hb-l" style="--i:6">E</span><span class="hb-l" style="--i:7">A</span><span class="hb-l" style="--i:8">T</span></h1>
+          <span class="tb-ver">v2.0.0</span>
+        </div>
+
+        <div class="tb-chips">
+          <span id="chip-engine" class="chip" title="execution engine">ENGINE&nbsp;·&nbsp;—</span>
+          <span id="chip-uac" class="chip" title="elevation status">UAC&nbsp;·&nbsp;—</span>
+          <button id="btn-admin" class="chip chip-btn" hidden title="Restart with Windows administrator privileges">↗ RUN AS ADMIN</button>
+          <span id="chip-state" class="chip chip-state" title="heartbeat state">RESTING</span>
+          <button id="btn-audio" class="chip chip-btn" title="toggle audio feedback">♪ OFF</button>
+          <button id="btn-drill" class="chip chip-btn chip-drill" title="simulate a heartbeat (no real input is sent)">DRILL</button>
+        </div>
+
+        <div class="tb-win">
+          <button id="btn-min" class="winbtn" title="minimize">─</button>
+          <button id="btn-max" class="winbtn" title="maximize">□</button>
+          <button id="btn-close" class="winbtn winbtn-x" title="close">✕</button>
+        </div>
+      </header>
+
+      <!-- ═══════════════ MAIN DECK ═══════════════ -->
+      <main>
+        <!-- ─── PARAMETERS (left) ─── -->
+        <section id="panel-params" class="panel">
+          <div class="panel-title">01 / RHYTHM CONFIGURATION</div>
+
+          <div class="param">
+            <div class="param-head">
+              <label for="p-duration">LIFESPAN</label>
+              <output id="o-duration">8h 00m</output>
+            </div>
+            <input type="range" id="p-duration" min="5" max="1440" step="5" value="480" />
+            <div class="presets">
+              <button class="preset" data-min="45">45M</button>
+              <button class="preset" data-min="120">2H</button>
+              <button class="preset" data-min="240">4H</button>
+              <button class="preset" data-min="480">8H</button>
+              <button class="preset" data-min="1440">24H</button>
+            </div>
+          </div>
+
+          <div class="param">
+            <div class="param-head">
+              <label for="p-idle">STILLNESS THRESHOLD</label>
+              <output id="o-idle">180s</output>
+            </div>
+            <input type="range" id="p-idle" min="30" max="3600" step="10" value="180" />
+            <div class="param-hint">How long the machine must be still before a pulse is delivered.</div>
+          </div>
+
+          <div class="param">
+            <div class="param-head">
+              <label for="p-pulse">PULSE INTERVAL</label>
+              <output id="o-pulse">240s</output>
+            </div>
+            <input type="range" id="p-pulse" min="30" max="3600" step="10" value="240" />
+            <div class="param-hint">How often the heart checks for stillness and decides whether to pulse.</div>
+          </div>
+
+          <div class="engage-block">
+            <button id="btn-engage" class="btn btn-engage">START HEARTBEAT</button>
+            <button id="btn-abort" class="btn btn-abort" disabled>STOP HEARTBEAT</button>
+            <div class="hotkey-hint">global stop · <kbd>CTRL</kbd>+<kbd>ALT</kbd>+<kbd>Q</kbd></div>
+          </div>
+        </section>
+
+        <!-- ─── CENTER HUD (floats over the 3D core) ─── -->
+        <div id="center-hud">
+          <div id="hud-state">RESTING</div>
+          <div id="hud-sub">pulse engine · at rest · ready</div>
+          <div id="reticle">
+            <span class="ret-corner tl"></span><span class="ret-corner tr"></span>
+            <span class="ret-corner bl"></span><span class="ret-corner br"></span>
+          </div>
+        </div>
+
+        <!-- ─── TELEMETRY (right) ─── -->
+        <section id="panel-tele" class="panel">
+          <div class="panel-title">03 / VITAL SIGNS</div>
+
+          <div class="gauge-wrap">
+            <svg id="gauge" viewBox="0 0 200 200">
+              <defs>
+                <linearGradient id="gauge-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#39ff88" />
+                  <stop offset="55%" stop-color="#ffb300" />
+                  <stop offset="100%" stop-color="#ff2d95" />
+                </linearGradient>
+              </defs>
+              <circle class="g-track" cx="100" cy="100" r="78" />
+              <circle id="g-arc" class="g-arc" cx="100" cy="100" r="78" />
+            </svg>
+            <div class="gauge-center">
+              <div id="g-value">0</div>
+              <div id="g-label">SEC STILL</div>
+              <div id="g-threshold">THR 180s</div>
+            </div>
+          </div>
+
+          <div class="tele-grid">
+            <div class="tele-cell">
+              <div class="tele-label">LIFESPAN LEFT</div>
+              <div id="t-countdown" class="tele-big">--:--:--</div>
+            </div>
+            <div class="tele-cell">
+              <div class="tele-label">PULSES DELIVERED</div>
+              <div id="t-pulses" class="tele-big tele-mag">000</div>
+            </div>
+          </div>
+
+          <div class="tele-cell">
+            <div class="tele-label">NEXT PULSE CHECK</div>
+            <div class="nextbar"><div id="nextbar-fill"></div></div>
+          </div>
+
+          <div class="tele-cell">
+            <div class="tele-label">STILLNESS HISTORY · <span id="spark-max">0s</span></div>
+            <canvas id="spark" width="600" height="110"></canvas>
+          </div>
+
+          <div class="tele-cell cognition">
+            <div class="tele-label">VITALS</div>
+            <div id="cognition-text">resting rhythm. the heart is waiting for a reason to beat.</div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ═══════════════ SIGNAL LOG ═══════════════ -->
+      <footer id="terminal" class="panel">
+        <div class="panel-title">PULSE LOG <span id="term-count"></span></div>
+        <div id="log" role="log" aria-live="polite"></div>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

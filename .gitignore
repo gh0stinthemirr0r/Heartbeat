@@ -1,0 +1,21 @@
+# Build outputs and generated icon exports
+/node_modules/
+/dist/
+/src-tauri/target/
+/src-tauri/target-native/
+/src-tauri/gen/
+/installers/
+/icons/heart-icon-bundle/
+
+# Local configuration and temporary files
+/.claude/
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+*.pem
+.DS_Store
+Thumbs.db
+*.log

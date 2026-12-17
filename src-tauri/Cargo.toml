@@ -1,0 +1,40 @@
+[package]
+name = "heartbeat"
+version = "2.0.0"
+description = "Heartbeat - native Win32 pulse engine that keeps a workstation alive, with a cyberpunk terminal HUD"
+authors = ["DEVOPS"]
+edition = "2021"
+
+[lib]
+name = "heartbeat_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+# The release binary embeds a requireAdministrator manifest, so `cargo test`
+# cannot launch it without elevation (os error 740). All tests live in the lib.
+[[bin]]
+name = "heartbeat"
+path = "src/main.rs"
+test = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_Power",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Shell",
+] }
+
+[profile.release]
+lto = "thin"
+opt-level = "s"
+strip = true
