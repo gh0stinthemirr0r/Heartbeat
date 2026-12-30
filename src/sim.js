@@ -11,20 +11,22 @@ export class SimEngine {
   }
 
   /**
-   * @param {{durationMinutes:number, idleThresholdSecs:number, pulseIntervalSecs:number}} params
+   * @param {{durationMinutes:number|null, idleThresholdSecs:number, pulseIntervalSecs:number}} params
    * @param {(ev:object)=>void} emit
    */
   start(params, emit) {
     if (this.running) throw new Error("the heart is already beating");
     const { durationMinutes, idleThresholdSecs, pulseIntervalSecs } = params;
-    if (!(durationMinutes > 0 && durationMinutes <= 10080))
+    // null duration = infinite: no end time, runs until stopped
+    const infinite = durationMinutes == null;
+    if (!infinite && !(durationMinutes > 0 && durationMinutes <= 10080))
       throw new Error("duration must be within (0, 10080] minutes");
 
     const now = Date.now();
     this.emit = emit;
     this.state = {
       startT: now,
-      endT: now + durationMinutes * 60000,
+      endT: infinite ? null : now + durationMinutes * 60000,
       // start near (but below) the threshold so a DRILL demonstrates both a
       // skip and a pulse within the first ~30 seconds
       idle: Math.max(0, idleThresholdSecs - 45 - Math.floor(Math.random() * 30)),
@@ -68,7 +70,7 @@ export class SimEngine {
     const now = Date.now();
     const emit = this.emit;
 
-    if (now >= s.endT) return this.stop("complete");
+    if (s.endT != null && now >= s.endT) return this.stop("complete");
     if (this.abortRequested) {
       this.abortRequested = false;
       return this.stop("stopped-by-ui");
@@ -90,7 +92,7 @@ export class SimEngine {
         sim: true,
         t: now,
         idle: Math.floor(s.idle),
-        remainingSec: Math.floor((s.endT - now) / 1000),
+        remainingSec: s.endT == null ? null : Math.floor((s.endT - now) / 1000),
         pulses: s.pulses,
       });
     }

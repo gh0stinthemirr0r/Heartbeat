@@ -38,7 +38,7 @@ export async function invoke(cmd, args = {}) {
       return {
         os: "browser",
         arch: "wasm-less",
-        version: "2.0.0",
+        version: "2.1.0",
         elevated: false,
         engine: "sim-core",
         shell: "none — browser drill",

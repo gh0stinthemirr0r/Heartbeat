@@ -1,6 +1,6 @@
 [package]
 name = "heartbeat"
-version = "2.0.0"
+version = "2.1.0"
 description = "Heartbeat - native Win32 pulse engine that keeps a workstation alive, with a cyberpunk terminal HUD"
 authors = ["DEVOPS"]
 edition = "2021"

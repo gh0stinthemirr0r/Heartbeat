@@ -23,7 +23,7 @@
         <div class="tb-left">
           <canvas id="ecg" class="tb-ecg" aria-hidden="true"></canvas>
           <h1 id="hb-title" class="hb-title" aria-label="HEARTBEAT"><span class="hb-l" style="--i:0">H</span><span class="hb-l" style="--i:1">E</span><span class="hb-l" style="--i:2">A</span><span class="hb-l" style="--i:3">R</span><span class="hb-l" style="--i:4">T</span><span class="hb-l" style="--i:5">B</span><span class="hb-l" style="--i:6">E</span><span class="hb-l" style="--i:7">A</span><span class="hb-l" style="--i:8">T</span></h1>
-          <span class="tb-ver">v2.0.0</span>
+          <span class="tb-ver">v2.1.0</span>
         </div>
 
         <div class="tb-chips">
@@ -53,13 +53,14 @@
               <label for="p-duration">LIFESPAN</label>
               <output id="o-duration">8h 00m</output>
             </div>
-            <input type="range" id="p-duration" min="5" max="1440" step="5" value="480" />
+            <input type="range" id="p-duration" min="5" max="1445" step="5" value="480" />
             <div class="presets">
               <button class="preset" data-min="45">45M</button>
               <button class="preset" data-min="120">2H</button>
               <button class="preset" data-min="240">4H</button>
               <button class="preset" data-min="480">8H</button>
               <button class="preset" data-min="1440">24H</button>
+              <button class="preset preset-inf" data-min="1445" title="infinite: runs until you stop it" aria-label="Infinite lifespan">∞</button>
             </div>
           </div>
 

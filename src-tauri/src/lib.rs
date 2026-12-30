@@ -214,29 +214,35 @@ fn stop_heartbeat(state: State<'_, Engine>) -> Result<(), String> {
     Ok(())
 }
 
+/// End timestamp for a session, or `None` when the lifespan is infinite.
+fn session_end(start_ms: u128, duration_minutes: Option<f64>) -> Result<Option<u128>, String> {
+    match duration_minutes {
+        None => Ok(None),
+        Some(m) if m > 0.0 && m <= 10080.0 => Ok(Some(start_ms + (m * 60_000.0) as u128)),
+        Some(_) => Err("duration must be within (0, 10080] minutes".into()),
+    }
+}
+
+/// `duration_minutes: None` (null from the webview) runs until stopped.
 #[tauri::command]
 fn start_heartbeat(
     app: AppHandle,
     state: State<'_, Engine>,
-    duration_minutes: f64,
+    duration_minutes: Option<f64>,
     idle_threshold_secs: u32,
     pulse_interval_secs: u32,
 ) -> Result<Value, String> {
     if state.running.load(Ordering::SeqCst) {
         return Err("the heart is already beating".into());
     }
-    if !(duration_minutes > 0.0 && duration_minutes <= 10080.0) {
-        return Err("duration must be within (0, 10080] minutes".into());
-    }
+    let start_ms = now_ms();
+    let end_ms = session_end(start_ms, duration_minutes)?;
     if !(30..=3600).contains(&idle_threshold_secs) {
         return Err("idle threshold must be within [30, 3600] seconds".into());
     }
     if !(30..=3600).contains(&pulse_interval_secs) {
         return Err("pulse interval must be within [30, 3600] seconds".into());
     }
-
-    let start_ms = now_ms();
-    let end_ms = start_ms + (duration_minutes * 60_000.0) as u128;
 
     state.running.store(true, Ordering::SeqCst);
     state.abort.store(false, Ordering::SeqCst);
@@ -269,7 +275,7 @@ fn start_heartbeat(
 
         loop {
             let now = now_ms();
-            if now >= end_ms {
+            if end_ms.is_some_and(|end| now >= end) {
                 reason = "complete";
                 break;
             }
@@ -296,7 +302,7 @@ fn start_heartbeat(
                         "kind": "tick",
                         "t": now,
                         "idle": idle_seconds(),
-                        "remainingSec": ((end_ms - now) / 1000) as u64,
+                        "remainingSec": end_ms.map(|end| ((end - now) / 1000) as u64),
                         "pulses": pulses,
                     }),
                 );
@@ -379,6 +385,15 @@ mod tests {
     #[test]
     fn elevation_probe_runs() {
         let _ = is_elevated();
+    }
+
+    #[test]
+    fn infinite_lifespan_has_no_end() {
+        assert_eq!(session_end(1_000, None), Ok(None));
+        assert_eq!(session_end(1_000, Some(5.0)), Ok(Some(301_000)));
+        for bad in [0.0, -1.0, 10_081.0, f64::NAN] {
+            assert!(session_end(1_000, Some(bad)).is_err());
+        }
     }
 
     /// A pulse must not panic (keybd_event + cursor nudge/restore).

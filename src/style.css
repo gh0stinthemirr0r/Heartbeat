@@ -42,3 +42,8 @@ main{display:grid;grid-template-columns:260px minmax(300px,1fr) 265px;gap:24px;m
 #flash.on{animation:flash .7s ease-out}
 @keyframes flash{0%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#app.thump{animation:none}.hb-l{transform:none}}
+
+/* Infinite lifespan: the glyph is small at mono sizes, so scale it up. */
+.preset-inf{font-size:15px;line-height:9px}
+output.infinite{font-size:24px;line-height:20px;color:var(--mint)}
+.tele-big.infinite{font-size:34px;line-height:25px;color:var(--mint)}

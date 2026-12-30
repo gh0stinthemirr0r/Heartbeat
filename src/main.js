@@ -30,7 +30,7 @@ const S = {
   engaged: false,
   sim: false,
   pulses: 0,
-  endT: 0,
+  endT: 0, // null while an infinite heartbeat runs
   threshold: 180,
   interval: 240,
   lastEvalAt: 0,
@@ -40,6 +40,8 @@ const S = {
 };
 
 const HISTORY_MAX = 150;
+const MAX_FINITE_MINS = 1440;
+const INFINITY = "∞";
 
 /* ── scene ───────────────────────────────────────────────────────────────── */
 
@@ -217,12 +219,13 @@ function fmtHMS(sec) {
 function updateCountdown() {
   const el = $("t-countdown");
   if (S.engaged) {
-    el.textContent = fmtHMS((S.endT - Date.now()) / 1000);
+    el.textContent = S.endT == null ? INFINITY : fmtHMS((S.endT - Date.now()) / 1000);
   } else {
-    el.textContent = fmtHMS(paramDuration() * 60);
+    el.textContent = fmtLifespan();
     el.classList.add("dim");
   }
   el.classList.toggle("dim", !S.engaged);
+  el.classList.toggle("infinite", el.textContent === INFINITY);
 }
 
 function updatePulses() {
@@ -333,18 +336,30 @@ const pDuration = $("p-duration");
 const pIdle = $("p-idle");
 const pPulse = $("p-pulse");
 
+/** Lifespan in minutes, or null for infinite (the slider notch past 24h). */
 function paramDuration() {
-  return parseInt(pDuration.value, 10);
+  const mins = parseInt(pDuration.value, 10);
+  return mins > MAX_FINITE_MINS ? null : mins;
+}
+
+/** Configured lifespan as a resting countdown. */
+function fmtLifespan() {
+  const mins = paramDuration();
+  return mins == null ? INFINITY : fmtHMS(mins * 60);
 }
 
 function fmtDuration(mins) {
+  if (mins == null) return INFINITY;
   const h = Math.floor(mins / 60);
   const m = mins % 60;
   return h > 0 ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}m`;
 }
 
 function syncParamUI() {
-  $("o-duration").textContent = fmtDuration(paramDuration());
+  const mins = paramDuration();
+  $("o-duration").textContent = fmtDuration(mins);
+  $("o-duration").classList.toggle("infinite", mins == null);
+  pDuration.setAttribute("aria-valuetext", mins == null ? "infinite" : fmtDuration(mins));
   $("o-idle").textContent = `${pIdle.value}s`;
   $("o-pulse").textContent = `${pPulse.value}s`;
   S.threshold = parseInt(pIdle.value, 10);
@@ -399,7 +414,7 @@ function setEngagedUI(on, sim) {
     chip.textContent = "RESTING";
     hud.textContent = "RESTING";
     sub.textContent = "pulse engine · at rest · ready";
-    $("t-countdown").textContent = fmtHMS(paramDuration() * 60);
+    $("t-countdown").textContent = fmtLifespan();
   }
   scene.setEngaged(on);
 }
@@ -529,7 +544,7 @@ const BYE_TEXT = {
 function handleEvent(ev) {
   switch (ev.kind) {
     case "hello": {
-      S.endT = ev.endT;
+      S.endT = ev.endT ?? null;
       S.threshold = ev.idleThreshold;
       S.interval = ev.pulseInterval;
       S.pulses = 0;
@@ -538,7 +553,7 @@ function handleEvent(ev) {
       setEngagedUI(true, ev.sim);
       sfx.engage();
       flashScreen();
-      const dur = fmtDuration(Math.round(ev.durationMinutes));
+      const dur = fmtDuration(ev.durationMinutes == null ? null : Math.round(ev.durationMinutes));
       print("══════════════════════════════════════════════════════", "sys", { type: false });
       print(
         `HEARTBEAT START ▸ ${ev.sim ? "SIMULATED" : "LIVE"} · lifespan ${dur} · stillness≥${ev.idleThreshold}s · pulse check ${ev.pulseInterval}s · engine ${ev.engine}`,
@@ -657,7 +672,7 @@ async function boot() {
   await onHeartbeatEvent(handleEvent);
   refreshMaxGlyph();
 
-  let info = { os: "?", arch: "?", elevated: false, engine: "?", version: "2.0.0" };
+  let info = { os: "?", arch: "?", elevated: false, engine: "?", version: "2.1.0" };
   try {
     info = await invoke("probe_system");
   } catch (err) {
